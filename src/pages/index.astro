@@ -1,0 +1,82 @@
+---
+// Homepage: hero, latest episode block, short about blurb.
+// Latest-episode content is placeholder copy until the Riverside and YouTube
+// feed collections get wired in, then every marked block reads from the feeds.
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import coverArt from '../assets/cover-art.jpg';
+---
+
+<BaseLayout
+  title="Rice & Cannoli | Tech, AI & the Zeitgeist"
+  description="Rice & Cannoli is a podcast by founders. Jim and Renny on tech, AI, and the zeitgeist. Unfiltered takes, no editing for comfort."
+>
+  <section class="grid items-center gap-11 px-5 pt-12 pb-12 sm:px-10 sm:pt-15 md:grid-cols-2">
+    <div>
+      {/* TODO: pull the episode number from the Riverside feed once wired */}
+      <p class="inline-block border border-paper px-2.5 py-1 text-xs tracking-widest uppercase">
+        Ep. 047 · Tech, AI & the Zeitgeist
+      </p>
+      <h1 class="mt-5 font-display text-6xl leading-[0.92] uppercase sm:text-8xl">
+        Rice & <span class="text-brand">Cannoli</span>
+      </h1>
+      <p
+        class="mt-6 max-w-lg border-t-2 border-line pt-3.5 text-[15px] leading-relaxed uppercase opacity-90"
+      >
+        Tech, AI & the zeitgeist // A podcast by founders.<br />
+        Unfiltered takes, no editing for comfort.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3.5 text-sm font-bold uppercase">
+        <a href="#latest" class="bg-brand px-6 py-3.5 text-ink hover:bg-brand-light">
+          ▶ Watch latest
+        </a>
+        <a
+          href="#follow"
+          class="border border-neutral-600 px-6 py-3.5 text-paper hover:border-brand hover:text-brand-light"
+        >
+          Subscribe →
+        </a>
+      </div>
+    </div>
+    <Image
+      src={coverArt}
+      alt="Rice & Cannoli cover art: halftone cutout portraits of hosts Renny and Jim around a vintage microphone, with rice bowl and cannoli stickers on a hot pink background"
+      width={920}
+      loading="eager"
+      class="w-full max-w-md border border-line md:justify-self-end"
+    />
+  </section>
+
+  <section id="latest" class="grid gap-11 border-t-2 border-line px-5 py-12 sm:px-10 md:grid-cols-2">
+    <div>
+      <h2 class="mb-2.5 text-xs tracking-widest uppercase text-neutral-500">Latest episode</h2>
+      {/* TODO: replace with the real YouTube embed from the YouTube feed collection */}
+      <div
+        class="flex aspect-video items-center justify-center border border-line bg-panel text-sm uppercase text-neutral-600"
+      >
+        YouTube embed
+      </div>
+    </div>
+    <div class="flex flex-col justify-center gap-4">
+      {/* TODO: title, description, and metadata come from the Riverside feed once wired */}
+      <h3 class="font-display text-3xl leading-tight uppercase">
+        Why every founder needs a cannoli break
+      </h3>
+      <p class="text-sm leading-relaxed text-neutral-400">
+        Jim and Renny break down why founders burn out chasing efficiency, what AI actually changes
+        about building a company, and why the best ideas still show up over food. Recorded live,
+        unedited, unfiltered.
+      </p>
+      <p class="text-xs uppercase text-neutral-500">Ep. 047 · 52 min</p>
+    </div>
+  </section>
+
+  <section class="grid gap-11 border-t-2 border-line px-5 py-14 sm:px-10 md:grid-cols-3">
+    <h2 class="text-xs tracking-widest uppercase text-brand">About the show</h2>
+    <p class="text-[17px] leading-relaxed text-neutral-200 md:col-span-2">
+      Rice & Cannoli is a podcast by founders, for founders. Jim and Renny talk through the tech and
+      AI news actually shaping how they build, with no script and no filter. New episodes drop
+      regularly across YouTube, Spotify, and Apple Podcasts.
+    </p>
+  </section>
+</BaseLayout>

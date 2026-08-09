@@ -1,0 +1,24 @@
+---
+// Site-wide footer: wordmark, the full platform link list, and page links.
+import PlatformLinks from './PlatformLinks.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="flex flex-col gap-7 border-t-2 border-line px-5 pt-10 pb-8 sm:px-10">
+  <div id="follow" class="flex flex-wrap items-center justify-between gap-5">
+    <p class="font-display text-xl uppercase">
+      Rice & <span class="text-brand">Cannoli</span>
+    </p>
+    <PlatformLinks />
+  </div>
+  <div
+    class="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-800 pt-5 text-xs uppercase"
+  >
+    <p class="text-neutral-500">© {year} Rice & Cannoli. Two founders, one podcast.</p>
+    <div class="flex gap-5">
+      <a href="/episodes" class="text-neutral-500 hover:text-brand-light">Episodes</a>
+      <a href="/about" class="text-neutral-500 hover:text-brand-light">About</a>
+    </div>
+  </div>
+</footer>

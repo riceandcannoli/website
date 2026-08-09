@@ -1,0 +1,30 @@
+---
+// Renders the full list of platform link buttons from the shared platforms data.
+import { platforms } from '../data/platforms';
+---
+
+<ul class="flex flex-wrap gap-2.5">
+  {
+    platforms.map((platform) => (
+      <li>
+        <a
+          href={platform.href}
+          class="flex items-center gap-2 border border-neutral-700 px-4 py-2 text-xs uppercase text-paper hover:border-brand hover:text-brand-light"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            class="shrink-0 text-brand"
+            fill={platform.stroke ? 'none' : 'currentColor'}
+            stroke={platform.stroke ? 'currentColor' : undefined}
+            stroke-width={platform.stroke ? '1.8' : undefined}
+            set:html={platform.svg}
+          />
+          <span>{platform.name}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

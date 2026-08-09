@@ -1,0 +1,9 @@
+# Rice & Cannoli
+
+> Rice & Cannoli is a podcast by founders Jim and Renny covering tech, AI, and the zeitgeist. Unfiltered takes, recorded live, published to YouTube, Spotify, and Apple Podcasts.
+
+## Pages
+
+- [Home](https://riceandcannoli.com/): Latest episode, watch and listen links
+- [Episodes](https://riceandcannoli.com/episodes/): Full archive of every episode
+- [About](https://riceandcannoli.com/about/): About the show and its hosts

@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+
+/* Design tokens for the whole site. Colors and fonts get defined here, nowhere else. */
+@theme {
+  --color-ink: #0a0a0a;
+  --color-paper: #f5f5f0;
+  --color-brand: #f72585;
+  --color-brand-light: #ff5ba7;
+  --color-line: #333333;
+  --color-panel: #161616;
+
+  --font-display: 'Anton', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
