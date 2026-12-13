@@ -1,0 +1,16 @@
+---
+// Episode number, publish date, and duration on one line.
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, formatDuration } from '../lib/episodes';
+
+interface Props {
+  episode: CollectionEntry<'episodes'>;
+}
+
+const { episodeNumber, publishDate, duration } = Astro.props.episode.data;
+---
+
+<p class="text-xs uppercase text-neutral-400">
+  {episodeNumber && <span class="text-brand">Ep. {episodeNumber} · </span>}
+  <time datetime={publishDate.toISOString()}>{formatDate(publishDate)}</time> · {formatDuration(duration)}
+</p>

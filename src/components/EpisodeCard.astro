@@ -1,0 +1,25 @@
+---
+// One episode in a list: metadata, title link, and short summary.
+// No thumbnail, every episode in the feed shares the same cover art.
+import type { CollectionEntry } from 'astro:content';
+import EpisodeMeta from './EpisodeMeta.astro';
+import { summarize } from '../lib/episodes';
+
+interface Props {
+  episode: CollectionEntry<'episodes'>;
+  // Set to h3 when the list sits under its own h2.
+  heading?: 'h2' | 'h3';
+}
+
+const { episode, heading: Heading = 'h2' } = Astro.props;
+---
+
+<article class="grid gap-x-11 gap-y-4 py-8 md:grid-cols-2">
+  <div>
+    <EpisodeMeta episode={episode} />
+    <Heading class="mt-3 font-display text-2xl leading-tight uppercase wrap-break-word sm:text-3xl">
+      <a href={`/episodes/${episode.id}/`} class="hover:text-brand-light">{episode.data.topic}</a>
+    </Heading>
+  </div>
+  <p class="text-sm leading-relaxed text-neutral-400">{summarize(episode)}</p>
+</article>

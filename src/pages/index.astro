@@ -1,10 +1,17 @@
 ---
-// Homepage: hero, latest episode block, short about blurb.
-// Latest-episode content is placeholder copy until the Riverside and YouTube
-// feed collections get wired in, then every marked block reads from the feeds.
-import { Image } from 'astro:assets';
+// Homepage: hero with the latest episode, recent episodes, short about blurb.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import coverArt from '../assets/cover-art.jpg';
+import AudioPlayer from '../components/AudioPlayer.astro';
+import EpisodeCard from '../components/EpisodeCard.astro';
+import EpisodeMeta from '../components/EpisodeMeta.astro';
+import YouTubeEmbed from '../components/YouTubeEmbed.astro';
+import { findVideo, getEpisodesNewestFirst, summarize } from '../lib/episodes';
+import { youtubeUrl } from '../data/platforms';
+
+// The latest episode is featured on its own, so the recent list starts after it.
+const [latest, ...olderEpisodes] = await getEpisodesNewestFirst();
+const recentEpisodes = olderEpisodes.slice(0, 3);
+const video = await findVideo(latest);
 ---
 
 <BaseLayout
@@ -13,9 +20,8 @@ import coverArt from '../assets/cover-art.jpg';
 >
   <section class="grid items-center gap-11 px-5 pt-12 pb-12 sm:px-10 sm:pt-15 md:grid-cols-2">
     <div>
-      {/* TODO: pull the episode number from the Riverside feed once wired */}
       <p class="inline-block border border-paper px-2.5 py-1 text-xs tracking-widest uppercase">
-        Ep. 047 · Tech, AI & the Zeitgeist
+        {latest.data.episodeNumber && `Ep. ${latest.data.episodeNumber} · `}Tech, AI & the Zeitgeist
       </p>
       <h1 class="mt-5 font-display text-6xl leading-[0.92] uppercase sm:text-8xl">
         Rice & <span class="text-brand">Cannoli</span>
@@ -26,49 +32,46 @@ import coverArt from '../assets/cover-art.jpg';
         Tech, AI & the zeitgeist // A podcast by founders.<br />
         Unfiltered takes, no editing for comfort.
       </p>
-      <div class="mt-8 flex flex-wrap gap-3.5 text-sm font-bold uppercase">
-        <a href="#latest" class="bg-brand px-6 py-3.5 text-ink hover:bg-brand-light">
-          ▶ Watch latest
-        </a>
-        <a
-          href="#follow"
-          class="border border-neutral-600 px-6 py-3.5 text-paper hover:border-brand hover:text-brand-light"
-        >
-          Subscribe →
-        </a>
+      <a
+        href={youtubeUrl}
+        class="mt-8 inline-block bg-brand px-6 py-3.5 text-sm font-bold uppercase text-ink hover:bg-brand-light"
+      >
+        Subscribe →
+      </a>
+    </div>
+    <div id="latest" class="min-w-0">
+      <h2 class="mb-2.5 text-xs tracking-widest uppercase text-neutral-500">Latest episode</h2>
+      {
+        video ? (
+          <YouTubeEmbed videoId={video.id} title={video.data.title} />
+        ) : (
+          <AudioPlayer src={latest.data.audioUrl} title={latest.data.title} />
+        )
+      }
+      <h3 class="mt-5 font-display text-3xl leading-tight uppercase wrap-break-word">
+        <a href={`/episodes/${latest.id}/`} class="hover:text-brand-light">{latest.data.topic}</a>
+      </h3>
+      <p class="mt-3 text-sm leading-relaxed text-neutral-400">{summarize(latest)}</p>
+      <div class="mt-3">
+        <EpisodeMeta episode={latest} />
       </div>
     </div>
-    <Image
-      src={coverArt}
-      alt="Rice & Cannoli cover art: halftone cutout portraits of hosts Renny and Jim around a vintage microphone, with rice bowl and cannoli stickers on a hot pink background"
-      width={920}
-      loading="eager"
-      class="w-full max-w-md border border-line md:justify-self-end"
-    />
   </section>
 
-  <section id="latest" class="grid gap-11 border-t-2 border-line px-5 py-12 sm:px-10 md:grid-cols-2">
-    <div>
-      <h2 class="mb-2.5 text-xs tracking-widest uppercase text-neutral-500">Latest episode</h2>
-      {/* TODO: replace with the real YouTube embed from the YouTube feed collection */}
-      <div
-        class="flex aspect-video items-center justify-center border border-line bg-panel text-sm uppercase text-neutral-600"
-      >
-        YouTube embed
-      </div>
+  <section class="border-t-2 border-line px-5 py-12 sm:px-10">
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs uppercase">
+      <h2 class="tracking-widest text-neutral-500">Recent episodes</h2>
+      <a href="/episodes/" class="text-neutral-300 hover:text-brand-light">All episodes →</a>
     </div>
-    <div class="flex flex-col justify-center gap-4">
-      {/* TODO: title, description, and metadata come from the Riverside feed once wired */}
-      <h3 class="font-display text-3xl leading-tight uppercase">
-        Why every founder needs a cannoli break
-      </h3>
-      <p class="text-sm leading-relaxed text-neutral-400">
-        Jim and Renny break down why founders burn out chasing efficiency, what AI actually changes
-        about building a company, and why the best ideas still show up over food. Recorded live,
-        unedited, unfiltered.
-      </p>
-      <p class="text-xs uppercase text-neutral-500">Ep. 047 · 52 min</p>
-    </div>
+    <ul class="mt-5 divide-y divide-line border-t border-line">
+      {
+        recentEpisodes.map((episode) => (
+          <li>
+            <EpisodeCard episode={episode} heading="h3" />
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
   <section class="grid gap-11 border-t-2 border-line px-5 py-14 sm:px-10 md:grid-cols-3">

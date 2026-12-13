@@ -1,15 +1,25 @@
 ---
-// Top nav: wordmark, page links, and a compact Listen CTA.
+// Top nav: cover art logo, page links, and a compact Listen CTA.
 // Full platform links live in the footer, this only carries the CTA.
+import { Image } from 'astro:assets';
+import coverArt from '../assets/cover-art.jpg';
 ---
 
 <header class="border-b-2 border-line">
   <nav
     aria-label="Main"
-    class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-5 sm:px-10"
+    class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-2 sm:px-10"
   >
-    <a href="/" class="font-display text-2xl uppercase">
-      Rice & <span class="text-brand">Cannoli</span>
+    <a href="/" class="shrink-0">
+      <Image
+        src={coverArt}
+        alt="Rice & Cannoli home"
+        width={64}
+        height={64}
+        densities={[1, 2, 3]}
+        loading="eager"
+        class="size-16"
+      />
     </a>
     <div class="flex items-center gap-5 text-sm uppercase sm:gap-8">
       <a href="/episodes" class="text-neutral-300 hover:text-brand-light">Episodes</a>

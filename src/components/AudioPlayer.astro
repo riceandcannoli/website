@@ -1,0 +1,14 @@
+---
+// Native audio player, so playback works with zero JS.
+interface Props {
+  src: string;
+  title: string;
+}
+
+const { src, title } = Astro.props;
+---
+
+{/* preload="none" so nobody downloads audio they didn't ask to play */}
+<audio controls preload="none" src={src} aria-label={`Play ${title}`} class="w-full scheme-dark">
+  <a href={src}>Download the audio</a>
+</audio>

@@ -1,0 +1,86 @@
+---
+// Episode detail: summary, player, and full show notes, one page per feed episode.
+import { getImage, Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AudioPlayer from '../../components/AudioPlayer.astro';
+import EpisodeMeta from '../../components/EpisodeMeta.astro';
+import { getEpisodesNewestFirst, summarize } from '../../lib/episodes';
+
+export async function getStaticPaths() {
+  const episodes = await getEpisodesNewestFirst();
+  return episodes.map((episode) => ({ params: { slug: episode.id }, props: { episode } }));
+}
+
+const { episode } = Astro.props;
+const { title, topic, showNotes, publishDate, audioUrl, duration, episodeNumber, image } =
+  episode.data;
+
+const summary = summarize(episode);
+const pageTitle = `${topic} | Rice & Cannoli${episodeNumber ? ` Ep. ${episodeNumber}` : ''}`;
+// The original cover is several MB, too heavy for some link preview crawlers.
+const ogImage = await getImage({ src: image, width: 1200, height: 1200, format: 'jpeg' });
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'PodcastEpisode',
+  name: title,
+  description: summary,
+  url: new URL(Astro.url.pathname, Astro.site),
+  datePublished: publishDate.toISOString(),
+  episodeNumber,
+  duration: `PT${duration}S`,
+  image: new URL(ogImage.src, Astro.site),
+  associatedMedia: { '@type': 'AudioObject', contentUrl: audioUrl, duration: `PT${duration}S` },
+  partOfSeries: {
+    '@type': 'PodcastSeries',
+    name: 'Rice & Cannoli',
+    url: new URL('/', Astro.site),
+  },
+};
+---
+
+<BaseLayout title={pageTitle} description={summary} ogImage={ogImage.src}>
+  <article class="px-5 py-14 sm:px-10">
+    <a href="/episodes/" class="text-xs uppercase text-neutral-400 hover:text-brand-light">
+      ← All episodes
+    </a>
+    <header class="mt-8 grid items-start gap-11 md:grid-cols-3">
+      <div class="min-w-0 md:col-span-2">
+        <EpisodeMeta episode={episode} />
+        <h1 class="mt-4 font-display text-4xl leading-tight uppercase wrap-break-word sm:text-5xl">
+          {topic}
+        </h1>
+        <p class="mt-5 max-w-2xl text-[17px] leading-relaxed text-neutral-200">{summary}</p>
+        <div class="mt-8 max-w-2xl">
+          <AudioPlayer src={audioUrl} title={title} />
+        </div>
+      </div>
+      <Image
+        src={image}
+        alt={`Cover art for ${title}`}
+        width={800}
+        height={800}
+        loading="eager"
+        class="w-full max-w-xs border border-line md:max-w-none"
+      />
+    </header>
+    {
+      showNotes && (
+        <section class="mt-12 border-t-2 border-line pt-10">
+          <h2 class="text-xs tracking-widest uppercase text-brand">Show notes</h2>
+          {/* Feed HTML has no classes, so its tags get styled from here */}
+          <div
+            class="mt-5 max-w-2xl space-y-4 text-[15px] leading-relaxed wrap-break-word text-neutral-300 [&_a]:text-brand-light [&_a]:underline [&_a:hover]:text-paper [&_li]:mt-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
+            set:html={showNotes}
+          />
+        </section>
+      )
+    }
+  </article>
+  {/* Escaping "<" stops feed text from closing the script tag early */}
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}
+  />
+</BaseLayout>

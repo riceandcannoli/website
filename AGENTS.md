@@ -11,9 +11,10 @@ Context for AI coding agents working on this project.
 
 ## Data architecture
 
-- Riverside RSS feed: episode audio, metadata, show notes
-- YouTube channel RSS feed: latest video
-- Both pulled via Astro's Content Layer API at build time, using `@ascorbic/feed-loader`
+- Spotify for Creators RSS feed: episode audio, metadata, show notes
+- YouTube RSS feed: full episode videos. Uses the channel's long-form playlist feed (`UULF` id), because the plain channel feed is mostly Shorts
+- Both pulled via Astro's Content Layer API at build time
+- Custom loaders live in `src/loaders/`, one per feed. `@ascorbic/feed-loader` doesn't expose episode duration or number, and only declares support for Astro 4 and 5
 - One collection per feed
 - Feed URLs live in the content collection config, don't hardcode them elsewhere
 
@@ -78,4 +79,3 @@ Flag these rather than silently deciding:
 
 - About page bios: link to personal accounts, the show's shared accounts, or both, not yet decided
 - Footer platform-link placement: proposed (nav gets a compact CTA, footer gets the full list), not confirmed as final
-- Riverside feed field structure: likely lands in plain `<description>`, but not yet verified against the real feed
