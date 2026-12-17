@@ -1,0 +1,27 @@
+# Rebuilds the site on a schedule so new episodes appear without a push.
+# The feeds are only read at build time, so no build means no new episode.
+name: Scheduled rebuild
+
+on:
+  schedule:
+    # Every 6 hours, off the hour because GitHub delays jobs at busy times.
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Cloudflare deploy hook
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "::error::CLOUDFLARE_DEPLOY_HOOK_URL secret is not set"
+            exit 1
+          fi
+          # --fail turns a rejected request into a failed run instead of a green one.
+          curl --fail --silent --show-error --output /dev/null --max-time 30 -X POST "$DEPLOY_HOOK_URL"
