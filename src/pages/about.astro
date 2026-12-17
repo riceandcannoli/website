@@ -1,22 +1,73 @@
 ---
-// About page. Bios are placeholder until the account-link question is settled
-// (personal accounts, the show's shared accounts, or both).
+// About page: short show intro, then the two hosts side by side.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HostCard from '../components/HostCard.astro';
+import rennyPhoto from '../assets/renny.jpg';
+import jimPhoto from '../assets/jim.jpg';
+
+// Order matters: Rice goes left, Cannoli goes right, same as the show name.
+const hosts = [
+  {
+    nickname: 'Rice',
+    name: 'Renny Chan',
+    role: 'Founder and CEO',
+    company: 'Convo',
+    companyUrl: 'https://getconvo.ai',
+    linkedinUrl: 'https://www.linkedin.com/in/rennychan/',
+    photo: rennyPhoto,
+    bio: [
+      'Renny is building Convo, an AI research platform that runs interviews at scale and turns them into insights researchers can use.',
+      'Before Convo: more than a decade in growth and product, including time at Miro, Box, and Intuit. Born and raised in Alberta.',
+    ],
+  },
+  {
+    nickname: 'Cannoli',
+    name: 'Jim Verducci',
+    role: 'Co-founder and CEO',
+    company: 'Wristband',
+    companyUrl: 'https://wristband.dev',
+    linkedinUrl: 'https://www.linkedin.com/in/jim-verducci/',
+    photo: jimPhoto,
+    bio: [
+      'Jim is building Wristband, an authentication platform for multi-tenant B2B apps, after years of watching engineering teams rebuild the same auth features over and over.',
+      'Also an advisor at PorkChop, which works on hands-on trade education. Self-described Chief Auth-Maxxer. Dad jokes encouraged.',
+    ],
+  },
+];
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'PodcastSeries',
+  name: 'Rice & Cannoli',
+  url: new URL('/', Astro.site),
+  author: hosts.map((host) => ({
+    '@type': 'Person',
+    name: host.name,
+    alternateName: host.nickname,
+    jobTitle: host.role,
+    worksFor: { '@type': 'Organization', name: host.company, url: host.companyUrl },
+    sameAs: [host.linkedinUrl],
+  })),
+};
 ---
 
 <BaseLayout
   title="About | Rice & Cannoli"
-  description="Rice & Cannoli is a podcast by founders Jim and Renny: tech, AI, and the zeitgeist, with no script and no filter."
+  description="Meet the hosts of Rice & Cannoli: Renny Chan, founder of Convo, and Jim Verducci, co-founder of Wristband. Two founders on tech, AI, and the zeitgeist."
 >
   <section class="px-5 py-14 sm:px-10">
-    <h1 class="font-display text-5xl uppercase">About</h1>
+    <h1 class="font-display text-5xl uppercase">About us</h1>
     <p class="mt-5 max-w-2xl text-[17px] leading-relaxed text-neutral-200">
-      Rice & Cannoli is a podcast by founders, for founders. Jim and Renny talk through the tech and
+      Rice & Cannoli is a podcast by founders, for founders. Renny and Jim talk through the tech and
       AI news actually shaping how they build, with no script and no filter. New episodes drop
       regularly across YouTube, Spotify, and Apple Podcasts.
     </p>
-    <p class="mt-5 max-w-md text-sm leading-relaxed text-neutral-400">
-      Host bios land here once the account-link question is settled.
-    </p>
   </section>
+  <section
+    aria-label="Hosts"
+    class="grid gap-14 border-t-2 border-line px-5 py-14 sm:px-10 md:grid-cols-2 md:gap-11"
+  >
+    {hosts.map((host) => <HostCard {...host} />)}
+  </section>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 </BaseLayout>

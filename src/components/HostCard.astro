@@ -1,0 +1,46 @@
+---
+// One host's photo, names, role, bio, and links. The about page shows two side by side.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  nickname: string;
+  name: string;
+  role: string;
+  company: string;
+  companyUrl: string;
+  linkedinUrl: string;
+  photo: ImageMetadata;
+  bio: string[];
+}
+
+const { nickname, name, role, company, companyUrl, linkedinUrl, photo, bio } = Astro.props;
+const linkClass =
+  'border border-neutral-700 px-4 py-2 text-xs uppercase text-paper hover:border-brand hover:text-brand-light';
+---
+
+<article class="min-w-0">
+  <Image
+    src={photo}
+    alt={`${name}, ${nickname} on the show`}
+    width={240}
+    height={240}
+    densities={[1, 2]}
+    loading="eager"
+    class="size-60 border border-line object-cover"
+  />
+  <h2 class="mt-6 font-display text-4xl uppercase text-brand sm:text-5xl">{nickname}</h2>
+  <p class="mt-3 text-lg font-bold">{name}</p>
+  <p class="mt-1 text-sm text-neutral-400">{role}, {company}</p>
+  <div class="mt-5 max-w-xl space-y-4 text-[15px] leading-relaxed text-neutral-300">
+    {bio.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+  <ul class="mt-6 flex flex-wrap gap-2.5">
+    <li><a href={companyUrl} class={`block ${linkClass}`}>{company} →</a></li>
+    <li>
+      <a href={linkedinUrl} aria-label={`${name} on LinkedIn`} class={`block ${linkClass}`}>
+        LinkedIn →
+      </a>
+    </li>
+  </ul>
+</article>
