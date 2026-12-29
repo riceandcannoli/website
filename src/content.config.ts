@@ -6,7 +6,10 @@ import { youtubeFeedLoader } from './loaders/youtube-feed';
 
 // Entry id is the URL slug.
 const episodes = defineCollection({
-  loader: podcastFeedLoader({ url: 'https://anchor.fm/s/112b68c7c/podcast/rss' }),
+  loader: podcastFeedLoader({
+    url: 'https://anchor.fm/s/112b68c7c/podcast/rss',
+    youtubeChannel: '@riceandcannoli',
+  }),
   schema: z.object({
     // As published, including the show name and episode number.
     title: z.string().min(1),
@@ -14,6 +17,8 @@ const episodes = defineCollection({
     topic: z.string().min(1),
     // HTML, straight from the feed.
     showNotes: z.string().default(''),
+    // From a YouTube link in the show notes, when it points at the show's own channel.
+    videoId: z.string().optional(),
     publishDate: z.coerce.date(),
     audioUrl: z.url(),
     // In seconds.

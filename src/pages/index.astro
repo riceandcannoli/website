@@ -43,7 +43,7 @@ const video = await findVideo(latest);
       <h2 class="mb-2.5 text-xs tracking-widest uppercase text-neutral-500">Latest episode</h2>
       {
         video ? (
-          <YouTubeEmbed videoId={video.id} title={video.data.title} />
+          <YouTubeEmbed videoId={video.id} title={video.title} />
         ) : (
           <AudioPlayer src={latest.data.audioUrl} title={latest.data.title} />
         )

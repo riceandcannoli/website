@@ -3,6 +3,7 @@
 // episode tags, and its peer range stops at Astro 5.
 import type { Loader } from 'astro/loaders';
 import { fetchXml, parseTitle } from './shared';
+import { findShowVideo } from './youtube-link';
 
 interface FeedItem {
   title?: string;
@@ -29,7 +30,14 @@ function slugify(text: string) {
     .replace(/^-|-$/g, '');
 }
 
-export function podcastFeedLoader({ url }: { url: string }): Loader {
+export function podcastFeedLoader({
+  url,
+  youtubeChannel,
+}: {
+  url: string;
+  // The channel handle, e.g. "@riceandcannoli". Linked videos from other channels are ignored.
+  youtubeChannel: string;
+}): Loader {
   return {
     name: 'podcast-feed',
     load: async ({ store, logger, parseData }) => {
@@ -62,12 +70,14 @@ export function podcastFeedLoader({ url }: { url: string }): Loader {
         let slug = baseSlug;
         for (let n = 2; entries.has(slug); n++) slug = `${baseSlug}-${n}`;
 
+        const showNotes = item.description?.trim() ?? '';
         const data = await parseData({
           id: slug,
           data: {
             title,
             topic,
-            showNotes: item.description?.trim(),
+            showNotes,
+            videoId: await findShowVideo(showNotes, youtubeChannel, logger.warn.bind(logger)),
             publishDate: item.pubDate,
             audioUrl: item.enclosure?.['@url'],
             duration: toSeconds(item['itunes:duration']),

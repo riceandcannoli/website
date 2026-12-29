@@ -6,15 +6,18 @@ export async function getEpisodesNewestFirst() {
   return episodes.sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 }
 
-// The YouTube upload of an episode, if there is one. Matched by number or topic, not
-// by "newest", because the two platforms don't always publish at the same time.
+// The YouTube upload of an episode, if there is one. A link in the show notes wins.
+// Otherwise it's matched in the YouTube feed by number or topic, not by "newest",
+// because the two platforms don't always publish at the same time.
 export async function findVideo({ data }: CollectionEntry<'episodes'>) {
+  if (data.videoId) return { id: data.videoId, title: data.title };
   const videos = await getCollection('videos');
-  return videos.find(
+  const video = videos.find(
     (video) =>
       video.data.topic === data.topic ||
       (data.episodeNumber !== undefined && video.data.episodeNumber === data.episodeNumber),
   );
+  return video && { id: video.id, title: video.data.title };
 }
 
 // UTC keeps the date the same no matter which machine runs the build.
