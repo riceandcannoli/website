@@ -10,16 +10,29 @@ const parser = new XMLParser({
   isArray: (name) => name === 'item' || name === 'entry',
 });
 
+const RETRY_DELAYS_MS = [2000, 5000, 10000];
+
+// Retries server errors and network failures, which YouTube's feed throws in bursts.
+// Other 4xx responses mean the URL is wrong, so retrying won't help.
 export async function fetchXml(url: string) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Feed request failed: ${response.status} ${url}`);
-  return parser.parse(await response.text());
+  for (let attempt = 0; ; attempt++) {
+    // A network failure has no response, so treat it like a server error.
+    const response = await fetch(url).catch(() => undefined);
+    if (response?.ok) return parser.parse(await response.text());
+    const status = response?.status ?? 'network error';
+    const retryable = !response || response.status >= 500 || response.status === 429;
+    if (!retryable || attempt >= RETRY_DELAYS_MS.length) {
+      throw new Error(`Feed request failed after ${attempt + 1} attempts: ${status} ${url}`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt]));
+  }
 }
 
-// Matches the show label in titles, e.g. "Rice & Cannoli Podcast - Ep 23" or
-// "Rice and Cannoli Ep. 25". Requires the show name so that a topic like
-// "Star Wars Episode 4" never reads as our episode number.
-const SHOW_LABEL = /rice\s*(?:&|and)\s*cannoli(?:\s+podcast)?[\s|:-]*ep(?:isode)?\.?\s*(\d+)/i;
+// Matches the show label in titles, e.g. "Rice & Cannoli Podcast - Ep 23",
+// "Rice and Cannoli Ep. 25" or "Rice and Cannoli w/ Jaz Lin Ep 28". Requires the
+// show name so that a topic like "Star Wars Episode 4" never reads as our episode number.
+const SHOW_LABEL =
+  /rice\s*(?:&|and)\s*cannoli(?:\s+podcast)?(?:\s+(?:w\/|with|feat\.?|ft\.?)\s+[^|]*?)?[\s|:-]*ep(?:isode)?\.?\s*(\d+)/i;
 
 // Splits a published title into the episode number and the topic without the show label.
 export function parseTitle(rawTitle = '') {

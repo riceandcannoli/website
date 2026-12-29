@@ -12,15 +12,11 @@ export function youtubeFeedLoader({ url }: { url: string }): Loader {
   return {
     name: 'youtube-feed',
     load: async ({ store, logger, parseData }) => {
-      let feedEntries: FeedEntry[];
-      try {
-        feedEntries = (await fetchXml(url)).feed?.entry ?? [];
-      } catch (error) {
-        // Unlike the podcast feed, a YouTube outage shouldn't block a deploy. The
-        // homepage falls back to the audio player when it has no video.
-        logger.warn(`Keeping previously loaded videos. ${error}`);
-        return;
-      }
+      // Throws when the feed is down. Cloudflare builds start from an empty store, so
+      // carrying on would deploy a site with no videos anywhere. A failed build keeps
+      // the last good deploy live, and the next scheduled rebuild tries again.
+      const feedEntries: FeedEntry[] = (await fetchXml(url)).feed?.entry ?? [];
+      if (feedEntries.length === 0) throw new Error(`YouTube feed has no videos: ${url}`);
 
       const entries = [];
       for (const entry of feedEntries) {
